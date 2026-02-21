@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Auction — Pegadaian CP Manado Selatan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="logo">
+            <div class="logo-mark">P</div>
+            <div class="logo-text">
+                <span class="logo-main">Pegadaian</span>
+                <span class="logo-sub">CP Manado Selatan</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <span id="userNameDisplay" class="user-greeting"></span>
+            <button id="authBtn" onclick="toggleAuth()" class="auth-btn">Masuk</button>
+        </div>
+    </header>
+
+    <!-- HERO BANNER -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <p class="hero-eyebrow">Platform Lelang Resmi</p>
+            <h1 class="hero-title">Lelang Online,<br><em>Bayar Offline</em></h1>
+            <p class="hero-desc">Amankan barang impianmu dari mana saja. Selesaikan pembayaran di outlet kami yang terdekat.</p>
+            <div class="hero-stats">
+                <div class="hero-stat"><span id="stat-count">0</span><small>Barang Aktif</small></div>
+                <div class="divider-v"></div>
+                <div class="hero-stat"><span>4</span><small>Outlet Tersedia</small></div>
+                <div class="divider-v"></div>
+                <div class="hero-stat"><span>24/7</span><small>Lelang Berjalan Selama Waktu Oprasional</small></div>
+            </div>
+        </div>
+        <div class="hero-deco">
+            <div class="deco-ring r1"></div>
+            <div class="deco-ring r2"></div>
+            <div class="deco-ring r3"></div>
+        </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <div class="section-wrap">
+        <div class="section-header">
+            <h2 class="section-title">Jelajahi Barang</h2>
+        </div>
+        <div class="category-scroll">
+            <button class="cat-btn active" onclick="filterBarang('all', this)">
+                <span class="cat-icon">✦</span> Semua
+            </button>
+            <button class="cat-btn" onclick="filterBarang('emas', this)">
+                <span class="cat-icon">♦</span> Emas
+            </button>
+            <button class="cat-btn" onclick="filterBarang('elektronik', this)">
+                <span class="cat-icon">⚡</span> Elektronik
+            </button>
+            <button class="cat-btn" onclick="filterBarang('kendaraan', this)">
+                <span class="cat-icon">◎</span> Kendaraan
+            </button>
+        </div>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <main class="container">
+        <div id="empty-state" class="empty-state">
+            <div class="empty-icon">📦</div>
+            <h3>Belum ada barang lelang</h3>
+            <p>Mohon tunggu Admin menginput barang.</p>
+        </div>
+        <div id="product-list" class="product-grid"></div>
+    </main>
+
+    <!-- OUTLET CHART SECTION -->
+    <section class="chart-section" id="chart-section">
+        <div class="section-wrap">
+            <div class="section-header">
+                <h2 class="section-title">Statistik Penjualan Outlet</h2>
+                <p class="section-sub">Distribusi penawaran berdasarkan lokasi pembayaran</p>
+            </div>
+            <div class="chart-card">
+                <div class="chart-tabs">
+                    <button class="chart-tab active" onclick="switchChart('bar', this)">Bar Chart</button>
+                    <button class="chart-tab" onclick="switchChart('donut', this)">Donat</button>
+                </div>
+                <div class="chart-wrap" id="chart-wrap">
+                    <canvas id="outletChart"></canvas>
+                </div>
+                <div class="chart-legend" id="chart-legend"></div>
+                <div class="chart-summary" id="chart-summary"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAB -->
+    <button id="adminFab" class="fab" onclick="openAdminModal()">
+        <span>+</span> Tambah Barang
+    </button>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="showHome(this)">
+            <div class="nav-icon">🏠</div>
+            <span>Beranda</span>
+        </a>
+        <a href="#" class="nav-item" onclick="scrollToChart(this)">
+            <div class="nav-icon">📊</div>
+            <span>Statistik</span>
+        </a>
+        <a href="#" class="nav-item" onclick="openUserHistory()">
+            <div class="nav-icon">📜</div>
+            <span>Riwayat</span>
+        </a>
+        <a href="#" class="nav-item" onclick="toggleAuth()">
+            <div class="nav-icon">👤</div>
+            <span>Akun</span>
+        </a>
+    </nav>
+
+    <!-- PRODUCT DETAIL MODAL -->
+    <div id="productModal" class="modal">
+        <div class="modal-content slide-up">
+            <button class="close-btn" onclick="closeModal('productModal')">✕</button>
+            <div class="modal-header-img">
+                <img id="modal-img" src="" alt="Gambar Barang">
+                <div class="modal-img-overlay">
+                    <span id="modal-cat" class="modal-badge">Kategori</span>
+                    <span id="modal-timer-badge" class="timer-badge-modal">⏳ 00:00</span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <h2 id="modal-title">Nama Barang</h2>
+                <p id="modal-desc" class="modal-desc-text">Deskripsi...</p>
+
+                <div class="bid-stats">
+                    <div class="stat-item">
+                        <small>Harga Dasar</small>
+                        <strong id="modal-base-price">Rp 0</strong>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item highlight">
+                        <small>Penawaran Tertinggi</small>
+                        <strong id="modal-current-bid">Rp 0</strong>
+                    </div>
+                </div>
+
+                <div class="bid-history-wrap">
+                    <h4 class="section-label">Aktivitas Terbaru</h4>
+                    <ul id="bid-history-list" class="bid-history-list"></ul>
+                </div>
+
+                <div class="bid-action-area">
+                    <h4 class="section-label">Ajukan Penawaran</h4>
+                    <select id="bid-outlet" class="styled-select">
+                        <option value="">— Pilih Outlet Pembayaran —</option>
+                        <option value="CP Manado Selatan">🏢 CP Manado Selatan (Pusat)</option>
+                        <option value="UPC Ranotana">📍 UPC Ranotana</option>
+                        <option value="UPC Sario">📍 UPC Sario</option>
+                        <option value="UPC Bahu">📍 UPC Bahu</option>
+                    </select>
+                    <div class="input-group">
+                        <input type="number" id="bid-input" placeholder="Masukkan harga penawaran...">
+                        <button id="place-bid-btn" onclick="ajukanTawaran()">Tawar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- USER HISTORY MODAL -->
+    <div id="userHistoryModal" class="modal">
+        <div class="modal-content center-box">
+            <button class="close-btn" onclick="closeModal('userHistoryModal')">✕</button>
+            <div class="modal-header-plain">
+                <h2>Riwayat Bid Saya</h2>
+                <p>Semua penawaran yang pernah Anda ajukan</p>
+            </div>
+            <div id="user-history-content" class="history-content"></div>
+        </div>
+    </div>
+
+    <!-- ADMIN MODAL -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content center-box">
+            <button class="close-btn" onclick="closeModal('adminModal')">✕</button>
+            <div class="modal-header-plain">
+                <h2>Tambah Barang Lelang</h2>
+                <p>Isi data barang yang akan dilelang</p>
+            </div>
+            <form id="addProductForm" onsubmit="handleAddNewProduct(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nama Barang</label>
+                        <input type="text" id="add-name" placeholder="Nama barang..." required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kategori</label>
+                        <select id="add-category" class="styled-select">
+                            <option value="emas">♦ Emas & Perhiasan</option>
+                            <option value="elektronik">⚡ Elektronik</option>
+                            <option value="kendaraan">◎ Kendaraan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Upload Gambar</label>
+                    <label for="add-image" class="file-upload-label">
+                        <span id="file-upload-text">📁 Klik untuk memilih gambar...</span>
+                    </label>
+                    <input type="file" id="add-image" accept="image/*" required style="display:none">
+                    <img id="preview-image" style="display:none; width:100%; margin-top:10px; border-radius:12px; max-height:180px; object-fit:cover;">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Harga Awal (Rp)</label>
+                        <input type="number" id="add-price" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Durasi (Jam)</label>
+                        <input type="number" id="add-duration" placeholder="24" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Deskripsi</label>
+                    <textarea id="add-desc" rows="3" placeholder="Kondisi, spesifikasi, keterangan lainnya..."></textarea>
+                </div>
+                <button type="submit" class="full-btn">Simpan Barang</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content center-box login-box">
+            <button class="close-btn" onclick="closeModal('loginModal')">✕</button>
+            <div class="login-header">
+                <div class="login-logo">P</div>
+                <h2>Selamat Datang</h2>
+                <p>Masuk untuk mulai menawar</p>
+            </div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="user / admin" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="••••••" required>
+                </div>
+                <button type="submit" class="full-btn">Masuk Sekarang</button>
+                <p class="hint">Demo — User: <b>user / 123</b> &nbsp;|&nbsp; Admin: <b>admin / 123</b></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Notifikasi</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
