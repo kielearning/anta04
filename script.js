@@ -266,7 +266,7 @@ function handleLogin(e) {
     if (u === 'admin' && p === '123') {
         currentUser = 'Admin Toko'; isAdmin = true; finishLogin();
     } else if (u === 'user' && p === '123') {
-        currentUser = 'Budi Santoso'; isAdmin = false; finishLogin();
+        currentUser = 'Cleantha Polii'; isAdmin = false; finishLogin();
     } else {
         showToast("❌ Username atau password salah!");
     }
